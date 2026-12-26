@@ -1,5 +1,7 @@
 # KanakX — Track · Split · Balance
 
+[![Test](https://github.com/Kannan-Dev-01/kanakx/actions/workflows/test.yml/badge.svg)](https://github.com/Kannan-Dev-01/kanakx/actions/workflows/test.yml)
+
 A personal budget and expense tracker for Android phones and tablets that also splits bills with
 friends and keeps track of who owes whom. **Fully offline**: no account, no cloud, no ads, and no
 internet permission at all.
@@ -75,6 +77,7 @@ installing. The two keep separate data.
 ```bash
 npm start                 # dev server with live reload at http://localhost:4200
 npm run build             # production web bundle into dist/
+npm test -- --watch=false # unit tests (Vitest), as run by CI on every push
 npm run build:android     # build + copy the web bundle into the Android project
 npm run open:android      # open the project in Android Studio
 ```
@@ -181,6 +184,13 @@ is an ordinary download.
 exports. It validates and repairs, shows exactly what will change, then merges or replaces — and can
 be undone immediately. One bad row never costs the file: other date formats, negative amounts,
 unknown categories, missing friends and splits that do not add up are all repaired and reported.
+
+## Tests
+
+`src/app/core/domain/calc.spec.ts` covers the money maths with no Angular involved: equal splits
+that never lose a paisa, uneven splits, a friend paying, edited expenses counted once, a removed
+friend, and settlements paid and reversed. `app.spec.ts` checks that the shell renders. GitHub
+Actions runs the tests and a production build on every push.
 
 ## Status
 
