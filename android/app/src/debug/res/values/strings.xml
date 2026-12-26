@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Development build: distinct name, package and URL scheme so it can be
+         installed alongside the released KanakX without conflicting. -->
+    <string name="app_name">KanakX Dev</string>
+    <string name="title_activity_main">KanakX Dev</string>
+    <string name="package_name">in.kanakx.app.debug</string>
+    <string name="custom_url_scheme">in.kanakx.app.debug</string>
+</resources>

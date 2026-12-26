@@ -1,0 +1,74 @@
+<div class="page">
+  <div class="detail-bar">
+    <a class="btn btn-sm btn-ghost" routerLink="/friends"><svg><use href="#i-left"/></svg> All friends</a>
+    <span style="flex:1"></span>
+    <button class="btn btn-sm" type="button" (click)="rename()"><svg><use href="#i-edit"/></svg> Rename</button>
+    <button class="btn btn-sm btn-danger" type="button" (click)="remove()"><svg><use href="#i-trash"/></svg> Remove</button>
+  </div>
+
+  <div class="card enter" style="--i:0">
+    <div class="top" style="margin-bottom:16px">
+      <kx-avatar [name]="friend().name" [color]="friend().color" />
+      <div>
+        <div class="nm" style="font-size:20px;font-family:var(--font-display)">{{ friend().name }}</div>
+        <div class="st">{{ s().range.label }}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" type="button" (click)="settle()">
+        <svg><use href="#i-swap"/></svg> Settle up
+      </button>
+    </div>
+    <div class="settle-col">
+      <div class="settle" [class.owed]="t().net > 0" [class.owe]="t().net < 0" [class.even]="t().net === 0">
+        <span class="flow">
+          @if (t().net === 0) { <b>{{ s().range.short }}</b> — all settled }
+          @else if (t().net > 0) { <b>{{ friend().name }}</b> <svg><use href="#i-right"/></svg> <b>You</b> }
+          @else { <b>You</b> <svg><use href="#i-right"/></svg> <b>{{ friend().name }}</b> }
+        </span>
+        <span class="muted">{{ s().range.short }}</span>
+        <span class="amt" [class.pos]="t().net > 0" [class.neg]="t().net < 0">
+          {{ state.money(t().net < 0 ? -t().net : t().net) }}
+        </span>
+      </div>
+      <div class="settle" [class.owed]="allTime().net > 0" [class.owe]="allTime().net < 0" [class.even]="allTime().net === 0">
+        <span class="flow">
+          @if (allTime().net === 0) { <b>All time</b> — settled }
+          @else if (allTime().net > 0) { <b>{{ friend().name }}</b> <svg><use href="#i-right"/></svg> <b>You</b> }
+          @else { <b>You</b> <svg><use href="#i-right"/></svg> <b>{{ friend().name }}</b> }
+        </span>
+        <span class="muted">All time</span>
+        <span class="amt" [class.pos]="allTime().net > 0" [class.neg]="allTime().net < 0">
+          {{ state.money(allTime().net < 0 ? -allTime().net : allTime().net) }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card stat enter" style="--i:1">
+      <div class="stat-label"><span class="ic pos"><svg><use href="#i-dn"/></svg></span>{{ friend().name }} owes you</div>
+      <div class="stat-value">{{ state.money(t().owesMe, 0) }}</div>
+      <div class="stat-sub">Their share of what you paid</div>
+    </div>
+    <div class="card stat enter" style="--i:2">
+      <div class="stat-label"><span class="ic neg"><svg><use href="#i-up"/></svg></span>You owe {{ friend().name }}</div>
+      <div class="stat-value">{{ state.money(t().iOwe, 0) }}</div>
+      <div class="stat-sub">Your share of what they paid</div>
+    </div>
+    <div class="card stat enter" style="--i:3">
+      <div class="stat-label"><span class="ic"><svg><use href="#i-swap"/></svg></span>Paid to you</div>
+      <div class="stat-value">{{ state.money(t().received, 0) }}</div>
+    </div>
+    <div class="card stat enter" style="--i:4">
+      <div class="stat-label"><span class="ic"><svg><use href="#i-swap"/></svg></span>You paid</div>
+      <div class="stat-value">{{ state.money(t().paid, 0) }}</div>
+    </div>
+  </div>
+
+  <div class="card enter" style="--i:5">
+    <div class="card-head">
+      <h2>Shared history</h2>
+      <span class="sub">{{ rows().length }} record{{ rows().length === 1 ? '' : 's' }}</span>
+    </div>
+    <kx-tx-list [rows]="rows()" emptyIcon="🧾" [emptyTitle]="'Nothing shared with ' + friend().name + ' in this period'" emptyText="" />
+  </div>
+</div>

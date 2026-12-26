@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="two-col">
+    <div class="card enter" style="--i:0">
+      <div class="card-head"><h2>Preferences</h2></div>
+      <div class="rows">
+        <div class="field">
+          <label for="set-name">Your name</label>
+          <input class="input" id="set-name" placeholder="Shown in the dashboard greeting"
+                 [value]="state.state().settings.name" (change)="setName($any($event.target).value)">
+        </div>
+        <div class="field">
+          <label for="set-cur">Currency</label>
+          <select class="input" id="set-cur" [value]="state.state().settings.currency"
+                  (change)="setCurrency($any($event.target).value)">
+            @for (c of currencies; track c) { <option [value]="c">{{ c }} · {{ symbolOf(c) }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <span class="label">Theme</span>
+          <div class="seg" style="align-self:flex-start">
+            @for (t of themes; track t) {
+              <button type="button" [class.active]="state.theme() === t" (click)="setTheme(t)">
+                {{ t === 'system' ? 'System' : t === 'light' ? 'Light' : 'Dark' }}
+              </button>
+            }
+          </div>
+        </div>
+        <p class="help">
+          Budgets — daily, monthly, yearly and their defaults — live on the Budget page.
+        </p>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card enter" style="--i:1">
+        <div class="card-head">
+          <div>
+            <h2>Your data</h2>
+            <div class="sub">
+              {{ counts().e }} expenses · {{ counts().i }} incomes · {{ counts().s }} settlements · {{ counts().f }} friends
+            </div>
+          </div>
+        </div>
+        <p class="help" style="margin-bottom:14px">
+          Everything is stored on {{ platform() }} and never leaves it. Export a backup now and then —
+          it is a small file you can import again on any device, and you can lock it with a password.
+        </p>
+        <div class="btn-row">
+          <button class="btn" type="button" (click)="exportData()"><svg><use href="#i-download"/></svg> Export</button>
+          <button class="btn" type="button" (click)="importData()"><svg><use href="#i-upload"/></svg> Import</button>
+        </div>
+      </div>
+
+      <div class="card enter" style="--i:2">
+        <div class="card-head"><h2>Start over</h2></div>
+        <div class="btn-row">
+          <button class="btn" type="button" (click)="loadSample()"><svg><use href="#i-sparkle"/></svg> Load sample data</button>
+          <button class="btn btn-danger" type="button" (click)="eraseAll()"><svg><use href="#i-trash"/></svg> Erase everything</button>
+        </div>
+        <p class="help" style="margin-top:12px">Export first if you might want your records back.</p>
+      </div>
+
+      <div class="card enter" style="--i:3">
+        <div class="card-head"><h2>About</h2></div>
+        <div class="about">
+          <svg><use href="#i-info"/></svg>
+          <p class="help">
+            KanakX keeps your budget, spending, income and friend settlements in one place.
+            Every expense you split counts only your share as spending; what you front for friends is
+            tracked separately as money owed to you. Record a payment to settle a balance.
+          </p>
+        </div>
+        <div class="credit">
+          <span class="credit-mark"><svg><use href="#i-rupee"/></svg></span>
+          <div>
+            <div class="credit-name">Developed by <b>Kannan</b></div>
+            <div class="credit-tag">KanakX 1.0 · Track · Split · Balance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

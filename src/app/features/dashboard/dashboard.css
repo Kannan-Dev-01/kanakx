@@ -1,0 +1,20 @@
+.banner {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 13px 16px; border-radius: 15px;
+  background: var(--grad-soft);
+  border: 1px solid color-mix(in srgb, var(--cyan) 30%, transparent);
+}
+.banner svg { color: var(--cyan); }
+.banner p { flex: 1; min-width: 190px; font-weight: 600; font-size: 13.5px; }
+
+.settle-col { display: flex; flex-direction: column; gap: 8px; }
+.settle {
+  display: flex; align-items: center; gap: 11px;
+  padding: 12px 14px; border-radius: 14px; background: var(--surface-2);
+}
+.settle.owed { background: var(--pos-soft); }
+.settle.owe { background: var(--neg-soft); }
+.settle.even { color: var(--ink-3); }
+.flow { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.flow svg { width: 16px; height: 16px; opacity: .7; }
+.amt { margin-left: auto; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }

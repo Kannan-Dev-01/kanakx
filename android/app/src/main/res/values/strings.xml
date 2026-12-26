@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KanakX</string>
+    <string name="title_activity_main">KanakX</string>
+    <string name="package_name">in.kanakx.app</string>
+    <string name="custom_url_scheme">in.kanakx.app</string>
+</resources>

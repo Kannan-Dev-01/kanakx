@@ -1,0 +1,131 @@
+<div class="page">
+  <div class="stats">
+    <div class="card stat enter" style="--i:0">
+      <div class="stat-label"><span class="ic"><svg><use href="#i-users"/></svg></span>Paid for friends</div>
+      <div class="stat-value">{{ state.money(s().paidForFriends, 0) }}</div>
+      <div class="stat-sub">{{ s().range.short }}</div>
+    </div>
+    <div class="card stat enter" style="--i:1">
+      <div class="stat-label"><span class="ic pos"><svg><use href="#i-dn"/></svg></span>Friends owe you</div>
+      <div class="stat-value pos">{{ state.money(s().friendsOwe, 0) }}</div>
+      <div class="stat-sub">{{ s().range.short }}</div>
+    </div>
+    <div class="card stat enter" style="--i:2">
+      <div class="stat-label"><span class="ic neg"><svg><use href="#i-up"/></svg></span>You owe friends</div>
+      <div class="stat-value neg">{{ state.money(s().iOwe, 0) }}</div>
+      <div class="stat-sub">{{ s().range.short }}</div>
+    </div>
+    <div class="card stat enter" style="--i:3">
+      <div class="stat-label"><span class="ic acc"><svg><use href="#i-swap"/></svg></span>Outstanding, all time</div>
+      <div class="stat-value" [class.pos]="totalAllTime() > 0" [class.neg]="totalAllTime() < 0">
+        {{ state.moneySigned(totalAllTime(), 0) }}
+      </div>
+      <div class="stat-sub">
+        {{ totalAllTime() > 0 ? 'Net owed to you' : totalAllTime() < 0 ? 'Net you owe' : 'Everything is settled' }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card enter" style="--i:4">
+    <div class="card-head">
+      <div>
+        <h2>Settlement · {{ s().range.label }}</h2>
+        <div class="sub">Final tally for the period — who needs to pay whom</div>
+      </div>
+      <button class="btn btn-sm" type="button" (click)="recordPayment()">
+        <svg><use href="#i-swap"/></svg> Record a payment
+      </button>
+    </div>
+
+    @if (active().length) {
+      <div class="table-scroll">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>Friend</th><th class="r">They owe you</th><th class="r">You owe them</th>
+              <th class="r">Paid to you</th><th class="r">You paid</th><th class="r">Final</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of active(); track r.id) {
+              <tr>
+                <td>
+                  <a class="who" [routerLink]="['/friends', r.id]">
+                    <kx-avatar [name]="r.name" [color]="r.color" [small]="true" /><b>{{ r.name }}</b>
+                  </a>
+                </td>
+                <td class="r num">{{ state.money(r.owesMe) }}</td>
+                <td class="r num">{{ state.money(r.iOwe) }}</td>
+                <td class="r num">{{ state.money(r.received) }}</td>
+                <td class="r num">{{ state.money(r.paid) }}</td>
+                <td class="r num">
+                  <b [class.pos]="r.net > 0" [class.neg]="r.net < 0" [class.muted]="r.net === 0">
+                    {{ r.net > 0 ? r.name + ' pays you ' + state.money(r.net)
+                       : r.net < 0 ? 'You pay ' + state.money(-r.net) : 'Settled' }}
+                  </b>
+                </td>
+              </tr>
+            }
+            <tr class="total">
+              <td>Total</td>
+              <td class="r num">{{ state.money(s().friendsOwe) }}</td>
+              <td class="r num">{{ state.money(s().iOwe) }}</td>
+              <td class="r num">{{ state.money(totals().received) }}</td>
+              <td class="r num">{{ state.money(totals().paid) }}</td>
+              <td class="r num" [class.pos]="s().net > 0" [class.neg]="s().net < 0">{{ state.moneySigned(s().net) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty">
+        <span class="big">🤝</span>
+        <b>No shared expenses in {{ s().range.short }}</b>
+        <span>When you split an expense, the settlement shows up here.</span>
+      </div>
+    }
+  </div>
+
+  <div class="card-head" style="margin-bottom:-4px">
+    <h2 style="font-size:17px">People</h2>
+    <button class="btn btn-sm btn-primary" type="button" (click)="addFriend()">
+      <svg><use href="#i-plus"/></svg> Add friend
+    </button>
+  </div>
+
+  @if (rows().length) {
+    <div class="friend-grid">
+      @for (r of rows(); track r.id; let i = $index) {
+        <a class="card friend-card enter" [style.--i]="i" [routerLink]="['/friends', r.id]">
+          <div class="top">
+            <kx-avatar [name]="r.name" [color]="r.color" />
+            <div>
+              <div class="nm">{{ r.name }}</div>
+              <div class="st">{{ r.status }}</div>
+            </div>
+            <div class="net">
+              <b [class.pos]="r.net > 0" [class.neg]="r.net < 0" [class.muted]="r.net === 0">
+                {{ state.money(r.net < 0 ? -r.net : r.net) }}
+              </b>
+              <small>this period</small>
+            </div>
+          </div>
+          <div class="kvs">
+            <div class="kv"><small>Owes you</small><b class="num">{{ state.money(r.owesMe, 0) }}</b></div>
+            <div class="kv"><small>You owe</small><b class="num">{{ state.money(r.iOwe, 0) }}</b></div>
+            <div class="kv"><small>Settled</small><b class="num">{{ state.money(r.received + r.paid, 0) }}</b></div>
+            <div class="kv"><small>All time</small>
+              <b class="num" [class.pos]="r.allNet > 0" [class.neg]="r.allNet < 0">{{ state.moneySigned(r.allNet, 0) }}</b>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+  } @else {
+    <div class="card empty">
+      <span class="big">👋</span>
+      <b>No friends added yet</b>
+      <span>Add a friend to start splitting expenses.</span>
+    </div>
+  }
+</div>

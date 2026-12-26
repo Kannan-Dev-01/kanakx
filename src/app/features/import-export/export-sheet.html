@@ -1,0 +1,115 @@
+<div class="sheet-head">
+  <h2>Export</h2>
+  <button class="icon-btn plain" type="button" aria-label="Close" (click)="close()"><svg><use href="#i-x"/></svg></button>
+</div>
+
+<div class="sheet-body">
+  <div class="field">
+    <span class="label">Period</span>
+    <div class="seg wrap">
+      <button type="button" [class.active]="period() === 'selected'" (click)="setPeriod('selected')">Selected · {{ selectedLabel() }}</button>
+      <button type="button" [class.active]="period() === 'all'" (click)="setPeriod('all')">All time</button>
+      <button type="button" [class.active]="period() === 'custom'" (click)="setPeriod('custom')">Custom</button>
+    </div>
+    @if (period() === 'custom') {
+      <div class="grid-2" style="margin-top:8px">
+        <div class="field">
+          <label for="ex-from">From</label>
+          <input class="input" id="ex-from" type="date" [value]="from()" (input)="from.set($any($event.target).value)">
+        </div>
+        <div class="field">
+          <label for="ex-to">To</label>
+          <input class="input" id="ex-to" type="date" [value]="to()" (input)="to.set($any($event.target).value)">
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="field">
+    <span class="label">Include</span>
+    <div class="check-row">
+      <label class="check"><input type="checkbox" [checked]="incExpenses()" (change)="incExpenses.set($any($event.target).checked)">Expenses</label>
+      <label class="check"><input type="checkbox" [checked]="incIncome()" (change)="incIncome.set($any($event.target).checked)">Income</label>
+      <label class="check"><input type="checkbox" [checked]="incSettlements()" (change)="incSettlements.set($any($event.target).checked)">Settlements</label>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="field">
+      <label for="ex-show">Expenses</label>
+      <select class="input" id="ex-show" [value]="show()" (change)="show.set($any($event.target).value)">
+        <option value="all">All</option>
+        <option value="personal">Personal only</option>
+        <option value="shared">Shared with friends</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="ex-person">Person</label>
+      <select class="input" id="ex-person" [value]="person()" (change)="person.set($any($event.target).value)">
+        <option value="all">Everyone</option>
+        @for (f of friends(); track f.id) { <option [value]="f.id">{{ f.name }}</option> }
+      </select>
+    </div>
+    <div class="field">
+      <label for="ex-cat">Category</label>
+      <select class="input" id="ex-cat" [value]="category()" (change)="category.set($any($event.target).value)">
+        <option value="all">All categories</option>
+        @for (c of categories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="label">Format</span>
+    <div class="fmt-grid">
+      @for (f of formats; track f.id) {
+        <button type="button" class="fmt" [class.active]="format() === f.id" (click)="setFormat(f.id)">
+          <svg><use [attr.href]="'#i-' + f.icon"/></svg>
+          <span>{{ f.label }}</span>
+          <small>{{ f.sub }}</small>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (format() === 'json' && cryptoOk) {
+    <div class="crypto">
+      <label class="check">
+        <input type="checkbox" [checked]="encrypt()" (change)="encrypt.set($any($event.target).checked)">
+        Protect this backup with a password
+      </label>
+      @if (encrypt()) {
+        <div class="field" style="margin-top:10px">
+          <label for="ex-pw">Password</label>
+          <input class="input" id="ex-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"
+                 [value]="password()" (input)="password.set($any($event.target).value)">
+        </div>
+        <p class="help">
+          Encrypted with AES-GCM 256, key derived with PBKDF2-SHA256 (250,000 rounds).
+          KanakX keeps no copy — lose the password and the backup cannot be opened.
+        </p>
+      }
+    </div>
+  }
+
+  <div class="preview-line">
+    @if (format() === 'json') {
+      <span>Everything in KanakX</span>
+      <b>{{ dataset().rows.length }} records in this period · all records in the file</b>
+    } @else {
+      <span><b>{{ dataset().rows.length }}</b> record{{ dataset().rows.length === 1 ? '' : 's' }} · {{ dataset().range.label }}</span>
+      <span>Spent <b class="num">{{ state.money(dataset().totals.spent) }}</b></span>
+    }
+  </div>
+  <p class="help">{{ note() }}</p>
+  @if (error()) { <p class="error-text">{{ error() }}</p> }
+</div>
+
+<div class="sheet-foot">
+  <span class="spacer"></span>
+  <button class="btn" type="button" (click)="close()">Cancel</button>
+  <button class="btn btn-primary" type="button" [disabled]="busy() || !canExport()" (click)="run()">
+    @if (busy()) { <svg class="spin"><use href="#i-refresh"/></svg> Preparing… }
+    @else { <svg><use href="#i-download"/></svg> Export }
+  </button>
+</div>

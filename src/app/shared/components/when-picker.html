@@ -1,0 +1,90 @@
+<div class="wp-backdrop" (click)="cancel()"></div>
+
+<div class="wp" role="dialog" aria-modal="true">
+  @if (mode() === 'time') {
+    <!-- ===== Time ===== -->
+    <div class="wp-head">
+      <div>
+        <div class="wp-kicker">Time</div>
+        <div class="wp-value num">
+          {{ timeLabel() }} <span class="wp-mer">{{ pm() ? 'PM' : 'AM' }}</span>
+        </div>
+      </div>
+      <button class="wp-now" type="button" (click)="setNow()">Now</button>
+    </div>
+
+    <div class="wheels">
+      <div class="wheel-group">
+        <div class="wheel-band" aria-hidden="true"></div>
+
+      <div class="wheel" #wheel (scroll)="onWheelScroll('hour', $event.target)" aria-label="Hour">
+        <div class="wheel-pad"></div>
+        @for (h of hours; track h) {
+          <button class="wheel-item num" type="button" [class.on]="hour12() === h" (click)="tapHour(h)">
+            {{ h }}
+          </button>
+        }
+        <div class="wheel-pad"></div>
+      </div>
+
+      <div class="wheel-sep">:</div>
+
+      <div class="wheel" #wheel (scroll)="onWheelScroll('minute', $event.target)" aria-label="Minute">
+        <div class="wheel-pad"></div>
+        @for (m of minutes; track m) {
+          <button class="wheel-item num" type="button" [class.on]="minute() === m" (click)="tapMinute(m)">
+            {{ m < 10 ? '0' + m : m }}
+          </button>
+        }
+        <div class="wheel-pad"></div>
+      </div>
+      </div>
+
+      <div class="mer">
+        <button type="button" [class.on]="!pm()" (click)="pm.set(false)">AM</button>
+        <button type="button" [class.on]="pm()" (click)="pm.set(true)">PM</button>
+      </div>
+    </div>
+  } @else {
+    <!-- ===== Date ===== -->
+    <div class="wp-head">
+      <div>
+        <div class="wp-kicker">Date</div>
+        <div class="wp-value date">{{ selectedLabel() }}</div>
+      </div>
+    </div>
+
+    <div class="quick">
+      <button type="button" (click)="setToday()">Today</button>
+      <button type="button" (click)="setYesterday()">Yesterday</button>
+    </div>
+
+    <div class="cal-head">
+      <button class="cal-nav" type="button" aria-label="Previous month" (click)="shiftMonth(-1)">
+        <svg><use href="#i-left" /></svg>
+      </button>
+      <span class="cal-month">{{ monthLabel() }}</span>
+      <button class="cal-nav" type="button" aria-label="Next month" (click)="shiftMonth(1)">
+        <svg><use href="#i-right" /></svg>
+      </button>
+    </div>
+
+    <div class="cal-grid">
+      @for (w of weekdays; track $index) { <span class="cal-wd">{{ w }}</span> }
+      @for (c of grid(); track c.key) {
+        @if (c.day === null) {
+          <span></span>
+        } @else {
+          <button class="cal-day" type="button"
+                  [class.sel]="c.isSelected" [class.today]="c.isToday" [class.future]="c.future"
+                  (click)="pickDay(c.iso)">{{ c.day }}</button>
+        }
+      }
+    </div>
+  }
+
+  <div class="wp-foot">
+    <button class="btn" type="button" (click)="cancel()">Cancel</button>
+    <button class="btn btn-primary" type="button" (click)="confirm()">Done</button>
+  </div>
+</div>

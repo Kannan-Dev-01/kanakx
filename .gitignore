@@ -24,3 +24,29 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# ---- Project ----
+dist-ssr
+*.local
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Android build output and local machine paths
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public
+
+# Release builds (shared as GitHub Releases, not in the repo)
+*.apk
+*.aab
+
+# Signing material: never commit
+android/keystore/
+keystore.properties
+*.jks
+*.keystore

@@ -1,0 +1,31 @@
+.ledger { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ledger th, .ledger td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.ledger th { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; font-weight: 800; white-space: nowrap; }
+.ledger td.r, .ledger th.r { text-align: right; }
+.ledger tr.total td { font-weight: 800; border-bottom: 0; border-top: 2px solid var(--line-2); }
+.who { display: inline-flex; align-items: center; gap: 9px; }
+
+.friend-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 620px) { .friend-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); } }
+.friend-card { display: flex; flex-direction: column; gap: 12px; }
+.friend-card .top { display: flex; align-items: center; gap: 12px; }
+.friend-card .nm { font-weight: 700; font-size: 15px; }
+.friend-card .st { font-size: 12.5px; color: var(--ink-3); }
+.friend-card .net { margin-left: auto; text-align: right; }
+.friend-card .net b { font-size: 18px; font-weight: 800; display: block; }
+.friend-card .net small { font-size: 11px; color: var(--ink-3); }
+.kvs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kv { background: var(--surface-2); border-radius: 11px; padding: 9px 11px; }
+.kv small { display: block; font-size: 10.5px; color: var(--ink-3); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.kv b { font-size: 14px; }
+
+.detail-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.settle-col { display: flex; flex-direction: column; gap: 8px; }
+.settle { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); flex-wrap: wrap; }
+.settle.owed { background: var(--pos-soft); }
+.settle.owe { background: var(--neg-soft); }
+.settle.even { color: var(--ink-3); }
+.flow { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.flow svg { width: 16px; height: 16px; opacity: .7; }
+.amt { margin-left: auto; font-size: 18px; font-weight: 800; }
+.top { display: flex; align-items: center; gap: 12px; }

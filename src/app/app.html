@@ -1,0 +1,91 @@
+<kx-icon-sprite />
+<kx-sheet-host />
+
+<div class="shell" [attr.data-layout]="layout.layout()">
+  <!-- Side navigation: rail on tablets, full on wide screens -->
+  @if (layout.layout() !== 'compact') {
+    <aside class="side" [class.rail]="layout.layout() === 'medium'">
+      <a class="brand" routerLink="/dashboard">
+        <span class="brand-mark"><svg><use href="#i-rupee" /></svg></span>
+        @if (layout.layout() === 'expanded') {
+          <span class="brand-name">Kanak<span class="grad-text">X</span></span>
+        }
+      </a>
+      <nav class="nav">
+        @for (p of pages; track p.id) {
+          <a class="nav-item" [routerLink]="'/' + p.id" routerLinkActive="active" [title]="p.label">
+            <svg><use [attr.href]="'#i-' + p.icon" /></svg>
+            @if (layout.layout() === 'expanded') { <span>{{ p.label }}</span> }
+          </a>
+        }
+      </nav>
+      <div class="side-foot">
+        <button class="btn btn-primary" [class.btn-block]="layout.layout() === 'expanded'" type="button" (click)="add()">
+          <svg><use href="#i-plus" /></svg>
+          @if (layout.layout() === 'expanded') { <span>Add transaction</span> }
+        </button>
+      </div>
+    </aside>
+  }
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1>{{ pageTitle() }}</h1>
+      </div>
+
+      <div class="period">
+        <div class="seg" role="tablist" aria-label="Period">
+          @for (m of modes; track m) {
+            <button type="button" [class.active]="state.filter().mode === m"
+                    (click)="state.setMode(m)">{{ m | titlecase }}</button>
+          }
+        </div>
+        <div class="period-nav">
+          <button class="icon-btn plain" type="button" aria-label="Previous period" (click)="state.shift(-1)">
+            <svg><use href="#i-left" /></svg>
+          </button>
+          <span class="period-label">{{ periodLabel() }}</span>
+          <button class="icon-btn plain" type="button" aria-label="Next period" (click)="state.shift(1)">
+            <svg><use href="#i-right" /></svg>
+          </button>
+        </div>
+        @if (!isToday()) {
+          <button class="today" type="button" (click)="state.goToday()">Today</button>
+        }
+      </div>
+
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" aria-label="Switch theme" (click)="toggleTheme()">
+          <svg><use [attr.href]="isDark() ? '#i-sun' : '#i-moon'" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      @if (state.ready()) {
+        <router-outlet />
+      } @else {
+        <div class="boot"><span class="boot-mark"><svg><use href="#i-rupee" /></svg></span></div>
+      }
+    </main>
+  </div>
+
+  <!-- Bottom navigation on phones -->
+  @if (layout.layout() === 'compact') {
+    <nav class="tabbar" aria-label="Sections">
+      @for (p of tabPages; track p.id) {
+        <a class="nav-item" [routerLink]="'/' + p.id" routerLinkActive="active">
+          <svg><use [attr.href]="'#i-' + p.icon" /></svg>
+          <span>{{ p.short }}</span>
+        </a>
+      }
+      <button class="nav-item" type="button" (click)="more()">
+        <svg><use href="#i-more" /></svg><span>More</span>
+      </button>
+    </nav>
+    <button class="fab" type="button" aria-label="Add transaction" (click)="add()">
+      <svg><use href="#i-plus" /></svg>
+    </button>
+  }
+</div>

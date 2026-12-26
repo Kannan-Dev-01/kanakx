@@ -1,0 +1,133 @@
+<div class="page">
+  @if (isDemo()) {
+    <div class="banner enter">
+      <svg><use href="#i-info" /></svg>
+      <p>You're looking at sample data so you can explore. Start fresh whenever you're ready.</p>
+      <button class="btn btn-sm" type="button" (click)="startFresh()">Start fresh</button>
+    </div>
+  }
+
+  <!-- Budget hero -->
+  <div class="card hero stat enter" style="--i: 0">
+    <div class="stat-label">
+      <span class="ic acc"><svg><use href="#i-wallet" /></svg></span>
+      {{ s().budget ? (over() ? 'Over budget' : 'Remaining budget') : 'No budget set' }} · {{ s().range.short }}
+    </div>
+    <div class="stat-value" [class.neg]="over()">
+      {{ s().budget ? money(s().remaining < 0 ? -s().remaining : s().remaining) : money(s().spent) }}
+    </div>
+    @if (s().budget) {
+      <div class="meter" [class]="meterClass()"><i [style.width.%]="pct()"></i></div>
+      <div class="meter-legend">
+        <span>Spent <b class="num">{{ money(s().spent) }}</b></span>
+        <span>Budget <b class="num">{{ money(s().budget) }}</b> · {{ pct().toFixed(0) }}%</span>
+      </div>
+      <div class="stat-sub">{{ budgetNote() }}</div>
+    } @else {
+      <a class="btn btn-sm" routerLink="/budget">Set a budget</a>
+    }
+  </div>
+
+  <!-- Key figures -->
+  <div class="stats">
+    <div class="card stat enter" style="--i: 1">
+      <div class="stat-label"><span class="ic pos"><svg><use href="#i-dn" /></svg></span>Total income</div>
+      <div class="stat-value pos">{{ money(s().income) }}</div>
+      <div class="stat-sub">Net <b [class]="s().savings >= 0 ? 'pos' : 'neg'">{{ state.moneySigned(s().savings, 0) }}</b></div>
+    </div>
+    <div class="card stat enter" style="--i: 2">
+      <div class="stat-label"><span class="ic neg"><svg><use href="#i-up" /></svg></span>Total expenses</div>
+      <div class="stat-value">{{ money(s().spent) }}</div>
+      <div class="stat-sub">{{ s().expenses.length }} record{{ s().expenses.length === 1 ? '' : 's' }} · your share</div>
+    </div>
+    <div class="card stat enter" style="--i: 3">
+      <div class="stat-label"><span class="ic"><svg><use href="#i-users" /></svg></span>Paid for friends</div>
+      <div class="stat-value">{{ money(s().paidForFriends) }}</div>
+      <div class="stat-sub">Fronted on their behalf</div>
+    </div>
+    <div class="card stat enter" style="--i: 4">
+      <div class="stat-label"><span class="ic acc"><svg><use href="#i-swap" /></svg></span>Net balance</div>
+      <div class="stat-value" [class.pos]="s().net > 0" [class.neg]="s().net < 0">
+        {{ money(s().net < 0 ? -s().net : s().net) }}
+      </div>
+      <div class="stat-sub">
+        {{ s().net > 0 ? 'Friends owe you' : s().net < 0 ? 'You owe overall' : 'All square' }}
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <!-- Category breakdown -->
+    <div class="card enter" style="--i: 5">
+      <div class="card-head">
+        <div>
+          <h2>Where the money went</h2>
+          <div class="sub">Your share of expenses, by category</div>
+        </div>
+      </div>
+      <kx-donut [items]="donutItems()" [total]="s().spent" [format]="fmtFn()" />
+    </div>
+
+    <!-- Period chart -->
+    <div class="card enter" style="--i: 6">
+      <div class="card-head">
+        <div>
+          <h2>{{ chartTitle() }}</h2>
+          <div class="sub">{{ s().range.label }}</div>
+        </div>
+      </div>
+      <kx-columns [series]="series()" [showIncome]="series().kind === 'monthly'" [formatShort]="shortFn()" />
+    </div>
+  </div>
+
+  <div class="two-col">
+    <!-- Recent activity -->
+    <div class="card enter" style="--i: 7">
+      <div class="card-head">
+        <div>
+          <h2>Recent activity</h2>
+          <div class="sub">{{ s().range.label }}</div>
+        </div>
+        <a class="btn btn-sm btn-ghost" routerLink="/activity">See all <svg><use href="#i-right" /></svg></a>
+      </div>
+      <kx-tx-list [rows]="recent()"
+                  emptyTitle="Nothing recorded in this period"
+                  emptyText="Tap + to add an expense or income." />
+    </div>
+
+    <!-- Settlement -->
+    <div class="card enter" style="--i: 8">
+      <div class="card-head">
+        <div>
+          <h2>Settlement</h2>
+          <div class="sub">Who pays whom · {{ s().range.short }}</div>
+        </div>
+        <a class="btn btn-sm btn-ghost" routerLink="/friends">Details <svg><use href="#i-right" /></svg></a>
+      </div>
+      @if (settleLines().length) {
+        <div class="settle-col">
+          @for (f of settleLines(); track f.id) {
+            <a class="settle" [class.owed]="f.owed && !f.settled" [class.owe]="!f.owed && !f.settled"
+               [class.even]="f.settled" [routerLink]="['/friends', f.id]">
+              <kx-avatar [name]="f.name" [color]="f.color" [small]="true" />
+              @if (f.settled) {
+                <span class="flow"><b>{{ f.name }}</b> — all settled</span>
+              } @else if (f.owed) {
+                <span class="flow"><b>{{ f.name }}</b> <svg><use href="#i-right" /></svg> <b>You</b></span>
+              } @else {
+                <span class="flow"><b>You</b> <svg><use href="#i-right" /></svg> <b>{{ f.name }}</b></span>
+              }
+              <span class="amt" [class.pos]="f.owed && !f.settled" [class.neg]="!f.owed && !f.settled">{{ f.amount }}</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="empty">
+          <span class="big">🤝</span>
+          <b>No shared expenses this period</b>
+          <span>Split an expense with a friend and the tally appears here.</span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

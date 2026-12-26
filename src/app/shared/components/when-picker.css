@@ -1,0 +1,111 @@
+:host { display: contents; }
+
+.wp-backdrop {
+  position: fixed; inset: 0; z-index: 64;
+  background: rgba(3, 6, 14, .6);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  animation: wp-fade .16s var(--ease);
+}
+.wp {
+  position: fixed; z-index: 65; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(360px, calc(100vw - 32px));
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 22px; box-shadow: var(--shadow-lg);
+  padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  animation: wp-pop .2s var(--ease);
+}
+@keyframes wp-fade { from { opacity: 0; } }
+@keyframes wp-pop { from { opacity: 0; transform: translate(-50%, -46%) scale(.96); } }
+
+.wp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.wp-kicker {
+  font-size: 11px; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.wp-value { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.wp-value.date { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.wp-mer { font-size: 16px; font-weight: 800; color: var(--accent-ink); margin-left: 4px; }
+.wp-now {
+  font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent-ink); background: var(--accent-soft);
+  padding: 7px 13px; border-radius: 10px; flex: none;
+}
+
+/* ============================================================
+   Time wheels
+   ============================================================ */
+.wheels {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  height: 220px;
+}
+/* the band marks the selected row of the number wheels only — it must not
+   run under the AM/PM control beside them */
+.wheel-group { position: relative; display: flex; align-items: center; gap: 4px; }
+.wheel-band {
+  position: absolute; left: -6px; right: -6px; top: 50%; height: 44px;
+  transform: translateY(-50%); border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+  pointer-events: none;
+}
+.wheel {
+  height: 220px; width: 74px; overflow-y: auto; scroll-snap-type: y mandatory;
+  scrollbar-width: none; -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 74%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 74%, transparent);
+}
+.wheel::-webkit-scrollbar { display: none; }
+.wheel-pad { height: 88px; flex: none; }
+.wheel-item {
+  height: 44px; width: 100%; scroll-snap-align: center;
+  display: grid; place-items: center;
+  font-size: 21px; font-weight: 700; color: var(--ink-3);
+  transition: color .15s var(--ease), transform .15s var(--ease);
+}
+.wheel-item.on { color: var(--ink); font-size: 24px; font-weight: 800; }
+.wheel-sep { font-size: 22px; font-weight: 800; color: var(--ink-3); padding-bottom: 2px; }
+
+.mer { display: flex; flex-direction: column; gap: 6px; margin-left: 8px; }
+.mer button {
+  padding: 10px 14px; border-radius: 11px; font-weight: 800; font-size: 13px;
+  color: var(--ink-3); border: 1px solid var(--line-2); background: var(--surface-2);
+  transition: all .15s var(--ease);
+}
+.mer button.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--glow); }
+
+/* ============================================================
+   Date calendar
+   ============================================================ */
+.quick { display: flex; gap: 8px; }
+.quick button {
+  flex: 1; padding: 9px; border-radius: 11px; font-weight: 700; font-size: 13px;
+  color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line-2);
+}
+.quick button:active { background: var(--accent-soft); }
+
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-month { font-weight: 800; font-size: 15px; }
+.cal-nav {
+  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line);
+}
+.cal-nav svg { width: 18px; height: 18px; }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd {
+  display: grid; place-items: center; height: 26px;
+  font-size: 11px; font-weight: 800; color: var(--ink-3);
+}
+.cal-day {
+  height: 40px; border-radius: 11px; display: grid; place-items: center;
+  font-size: 14.5px; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums; transition: all .12s var(--ease);
+}
+.cal-day:active { background: var(--surface-2); }
+.cal-day.future { color: var(--ink-3); opacity: .55; }
+.cal-day.today { box-shadow: inset 0 0 0 1px var(--line-2); font-weight: 800; }
+.cal-day.sel { background: var(--grad); color: #fff; font-weight: 800; box-shadow: var(--glow); }
+
+.wp-foot { display: flex; gap: 10px; justify-content: flex-end; }
+.wp-foot .btn { flex: 1; }

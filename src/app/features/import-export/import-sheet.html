@@ -1,0 +1,148 @@
+<div class="sheet-head">
+  <h2>{{ step() === 'done' ? 'Import finished' : 'Import data' }}</h2>
+  <button class="icon-btn plain" type="button" aria-label="Close" (click)="close()"><svg><use href="#i-x"/></svg></button>
+</div>
+
+<div class="sheet-body" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
+  <!-- ===== step 1: choose a file ===== -->
+  @if (step() === 'pick') {
+    <button class="drop" type="button" (click)="pick()">
+      <svg><use href="#i-upload"/></svg>
+      <b>Choose a backup file</b>
+      <span class="help">A <code>.json</code> backup (encrypted or plain) or a KanakX <code>.csv</code> export</span>
+    </button>
+    <p class="help">
+      KanakX shows you exactly what will change before anything is written, and the import can be
+      undone straight after.
+    </p>
+  }
+
+  <!-- ===== step 2: unlock ===== -->
+  @if (step() === 'password') {
+    <div class="imp-file">
+      <svg><use href="#i-lock"/></svg>
+      <div><b>{{ fileName() }}</b><div class="help">Encrypted backup · AES-GCM</div></div>
+    </div>
+    <div class="field">
+      <label for="imp-pw">Password</label>
+      <input class="input" id="imp-pw" type="password" autocomplete="current-password"
+             placeholder="The password you set when exporting"
+             [value]="password()" (input)="password.set($any($event.target).value)"
+             (keydown.enter)="unlock()">
+    </div>
+    <p class="help">KanakX cannot recover this password — without it the file cannot be read.</p>
+  }
+
+  <!-- ===== step 3: review ===== -->
+  @if (step() === 'review' && report(); as rep) {
+    <div class="imp-file">
+      <svg><use [attr.href]="wasEncrypted() ? '#i-lock' : isCsv() ? '#i-table' : '#i-json'"/></svg>
+      <div><b>{{ fileName() }}</b><div class="help">{{ fileInfo() }}</div></div>
+      <button class="btn btn-sm btn-ghost" type="button" (click)="startOver()">Change</button>
+    </div>
+
+    <div class="imp-counts">
+      @for (c of counts(); track c[0]) {
+        <div class="imp-count"><b class="num">{{ c[1] }}</b><small>{{ c[0] }}</small></div>
+      }
+    </div>
+
+    <div class="field">
+      <span class="label">How should this be applied?</span>
+      <div class="imp-modes">
+        <button type="button" class="imp-mode" [class.active]="mode() === 'merge'" (click)="mode.set('merge')">
+          <b>Merge</b>
+          <span>Keep what you have and add what is missing. Records with the same id are updated.</span>
+        </button>
+        <button type="button" class="imp-mode" [class.active]="mode() === 'replace'" (click)="mode.set('replace')">
+          <b>Replace everything</b>
+          <span>Delete what is stored now and use only this file.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="check-row">
+      @if (mode() === 'merge') {
+        <label class="check"><input type="checkbox" [checked]="keepDuplicates()" (change)="keepDuplicates.set($any($event.target).checked)">Import look-alike duplicates too</label>
+        <label class="check"><input type="checkbox" [checked]="overwriteBudgets()" (change)="overwriteBudgets.set($any($event.target).checked)">Overwrite my budgets</label>
+      }
+      <label class="check"><input type="checkbox" [checked]="importSettings()" (change)="importSettings.set($any($event.target).checked)">Import currency &amp; budget defaults</label>
+    </div>
+
+    @if (plan(); as p) {
+      <div class="preview-line" [class.danger]="mode() === 'replace'">
+        @if (mode() === 'replace') {
+          <span><b>{{ p.removed }}</b> stored record{{ p.removed === 1 ? '' : 's' }} will be deleted</span>
+          <span><b>{{ p.added }}</b> imported</span>
+        } @else {
+          <span>
+            <b>{{ p.added }}</b> added · <b>{{ p.updated }}</b> updated@if (p.duplicates) { · <b>{{ p.duplicates }}</b> duplicate{{ p.duplicates === 1 ? '' : 's' }} skipped }
+          </span>
+          <span>{{ extraText() }}</span>
+        }
+      </div>
+    }
+
+    @if (rep.issues.length) {
+      <details class="imp-issues" [open]="rep.errors > 0">
+        <summary>{{ issueSummary() }}</summary>
+        <ul>
+          @for (i of issuesShown(); track $index) {
+            <li [class.error]="i.level === 'error'">
+              <svg><use [attr.href]="i.level === 'error' ? '#i-info' : '#i-refresh'"/></svg>
+              <span>{{ i.message }} @if (i.where) { <code>{{ i.where }}</code> }</span>
+            </li>
+          }
+        </ul>
+        @if (moreIssues()) { <p class="help">and {{ moreIssues() }} more…</p> }
+      </details>
+    } @else {
+      <p class="help ok"><svg><use href="#i-check"/></svg> Every record in this file checks out.</p>
+    }
+  }
+
+  <!-- ===== step 4: done ===== -->
+  @if (step() === 'done') {
+    <div class="imp-done">
+      <svg><use href="#i-check"/></svg>
+      <div>
+        <b>{{ doneText() }}</b>
+        <div class="help">{{ doneSub() }}</div>
+      </div>
+    </div>
+    @if (report(); as rep) {
+      @if (rep.errors || rep.warnings) {
+        <p class="help">
+          @if (rep.errors) { {{ rep.errors }} record{{ rep.errors === 1 ? '' : 's' }} could not be read and {{ rep.errors === 1 ? 'was' : 'were' }} skipped. }
+          @if (rep.warnings) { {{ rep.warnings }} item{{ rep.warnings === 1 ? '' : 's' }} were repaired on the way in. }
+        </p>
+      }
+    }
+  }
+
+  @if (error()) { <p class="error-text">{{ error() }}</p> }
+</div>
+
+<div class="sheet-foot">
+  @if (step() === 'done') {
+    <button class="btn btn-danger" type="button" (click)="undo()"><svg><use href="#i-refresh"/></svg> Undo import</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" type="button" (click)="close()">Done</button>
+  } @else {
+    <span class="spacer"></span>
+    <button class="btn" type="button" (click)="close()">Cancel</button>
+    @if (step() === 'password') {
+      <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="unlock()">
+        @if (busy()) { <svg class="spin"><use href="#i-refresh"/></svg> Decrypting… }
+        @else { <svg><use href="#i-lock"/></svg> Unlock }
+      </button>
+    }
+    @if (step() === 'review') {
+      <button class="btn" [class.btn-primary]="mode() === 'merge'" [class.btn-danger]="mode() === 'replace'"
+              type="button" (click)="apply()">
+        <svg><use href="#i-upload"/></svg>
+        {{ mode() === 'replace' ? 'Replace everything' : 'Import' }}
+      </button>
+    }
+  }
+</div>

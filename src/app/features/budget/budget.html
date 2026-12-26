@@ -1,0 +1,131 @@
+<div class="page">
+  <!-- Three scopes: day, month, year -->
+  <div class="scope-grid">
+    @for (sc of scopes(); track sc.scope; let i = $index) {
+      <div class="card scope enter" [class.current]="sc.current" [style.--i]="i">
+        <div class="scope-top">
+          <span class="scope-kind">{{ sc.kind }}</span>
+          <span class="scope-period">{{ sc.period }}</span>
+        </div>
+        <div class="scope-amt">
+          @if (sc.info.amount) { {{ state.money(sc.info.amount, 0) }} }
+          @else { <span class="muted">Not set</span> }
+        </div>
+        <div class="scope-src" [class.custom]="sc.info.source === 'custom'">{{ sc.note }}</div>
+
+        @if (sc.info.amount) {
+          <div class="meter" [class]="sc.meter"><i [style.width.%]="sc.pct"></i></div>
+          <div class="meter-legend">
+            <span>Spent <b class="num">{{ state.money(sc.spent, 0) }}</b></span>
+            <span>
+              @if (sc.over) { Over by <b class="num">{{ state.money(sc.spent - sc.info.amount, 0) }}</b> }
+              @else { Left <b class="num">{{ state.money(sc.info.amount - sc.spent, 0) }}</b> }
+            </span>
+          </div>
+        } @else {
+          <div class="stat-sub">Spent <b class="num">{{ state.money(sc.spent, 0) }}</b></div>
+        }
+
+        <button class="btn btn-sm" [class.btn-primary]="sc.current" type="button" (click)="edit(sc.scope, sc.key)">
+          <svg><use href="#i-edit" /></svg>
+          {{ sc.info.source === 'custom' ? 'Edit' : 'Set' }} for this {{ sc.scope }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Defaults -->
+  <div class="card enter" style="--i: 3">
+    <div class="card-head">
+      <div>
+        <h2>Default budgets</h2>
+        <div class="sub">
+          Used whenever a day, month or year has no budget of its own. Leave one blank and it is
+          derived from the others — a daily allowance becomes the monthly budget ÷ days.
+        </div>
+      </div>
+    </div>
+    <div class="defaults">
+      <div class="field">
+        <label for="def-day">Per day</label>
+        <div class="amount-wrap">
+          <span class="cur">{{ state.symbol }}</span>
+          <input class="input" id="def-day" type="number" inputmode="decimal" min="0" placeholder="Not set"
+                 [value]="defaults().day || ''" (change)="setDefault('day', $any($event.target).value)">
+        </div>
+      </div>
+      <div class="field">
+        <label for="def-month">Per month</label>
+        <div class="amount-wrap">
+          <span class="cur">{{ state.symbol }}</span>
+          <input class="input" id="def-month" type="number" inputmode="decimal" min="0" placeholder="Not set"
+                 [value]="defaults().month || ''" (change)="setDefault('month', $any($event.target).value)">
+        </div>
+      </div>
+      <div class="field">
+        <label for="def-year">Per year</label>
+        <div class="amount-wrap">
+          <span class="cur">{{ state.symbol }}</span>
+          <input class="input" id="def-year" type="number" inputmode="decimal" min="0" placeholder="Not set"
+                 [value]="defaults().year || ''" (change)="setDefault('year', $any($event.target).value)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <!-- Months -->
+    <div class="card enter" style="--i: 4">
+      <div class="card-head">
+        <div><h2>Months of {{ year() }}</h2><div class="sub">Tap a month to give it its own budget</div></div>
+      </div>
+      <div class="rows">
+        <div class="row head">
+          <span>Month</span><span>Progress</span>
+          <span class="r hide-s">Budget</span><span class="r hide-s">Income</span><span class="r">Spent</span>
+        </div>
+        @for (m of months(); track m.mk) {
+          <button class="row" type="button" (click)="edit('month', m.mk)">
+            <span>
+              <b>{{ m.label }}</b>
+              @if (m.info.source === 'custom') { <span class="tag">custom</span> }
+            </span>
+            <span class="bar" [class.over]="m.over"><i [style.width.%]="m.pct"></i></span>
+            <span class="r num hide-s">{{ m.info.amount ? state.money(m.info.amount, 0) : '—' }}</span>
+            <span class="r num hide-s pos">{{ m.income ? state.money(m.income, 0) : '—' }}</span>
+            <span class="r num" [class.neg]="m.over">{{ m.spent ? state.money(m.spent, 0) : '—' }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Days -->
+    <div class="card enter" style="--i: 5">
+      <div class="card-head">
+        <div><h2>Days of {{ monthLabel() }}</h2><div class="sub">Days with spending or a custom budget</div></div>
+      </div>
+      <div class="rows">
+        <div class="row head">
+          <span>Day</span><span>Progress</span>
+          <span class="r hide-s">Budget</span><span class="r hide-s"></span><span class="r">Spent</span>
+        </div>
+        @if (days().length) {
+          @for (d of days(); track d.dk) {
+            <button class="row" type="button" [class.today]="d.today" (click)="edit('day', d.dk)">
+              <span>
+                <b>{{ d.day }}</b> <span class="muted">{{ d.weekday }}</span>
+                @if (d.info.source === 'custom') { <span class="tag">custom</span> }
+              </span>
+              <span class="bar" [class.over]="d.over"><i [style.width.%]="d.pct"></i></span>
+              <span class="r num hide-s">{{ d.info.amount ? state.money(d.info.amount, 0) : '—' }}</span>
+              <span class="r num hide-s"></span>
+              <span class="r num" [class.neg]="d.over">{{ d.spent ? state.money(d.spent, 0) : '—' }}</span>
+            </button>
+          }
+        } @else {
+          <div class="empty"><b>No spending this month yet</b></div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

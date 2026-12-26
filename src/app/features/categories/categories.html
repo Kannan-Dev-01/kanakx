@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="card-head" style="margin-bottom:-4px">
+    <div>
+      <h2 style="font-size:17px">Expense categories</h2>
+      <div class="sub">{{ expenseCats().length }} categories · pick an icon and colour for each</div>
+    </div>
+    <button class="btn btn-sm btn-primary" type="button" (click)="add('expense')">
+      <svg><use href="#i-plus"/></svg> New
+    </button>
+  </div>
+  <div class="cat-grid">
+    @for (c of expenseCats(); track c.id; let i = $index) {
+      <div class="card cat-card enter" [style.--i]="i">
+        <span class="cat-ic"><i [style.background]="c.tint"></i><kx-cat-icon [icon]="c.icon" /></span>
+        <div class="cat-body">
+          <div class="cat-name">{{ c.name }}</div>
+          <div class="cat-sub">{{ c.spent ? state.money(c.spent, 0) + ' this period' : 'Nothing yet this period' }}</div>
+        </div>
+        <div class="acts">
+          <button class="icon-btn plain" type="button" [attr.aria-label]="'Edit ' + c.name" (click)="edit('expense', c.id)">
+            <svg><use href="#i-edit"/></svg>
+          </button>
+          <button class="icon-btn plain" type="button" [attr.aria-label]="'Delete ' + c.name" (click)="remove('expense', c.id)">
+            <svg><use href="#i-trash"/></svg>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="card-head" style="margin:8px 0 -4px">
+    <div>
+      <h2 style="font-size:17px">Income sources</h2>
+      <div class="sub">{{ incomeSources().length }} sources</div>
+    </div>
+    <button class="btn btn-sm" type="button" (click)="add('income')"><svg><use href="#i-plus"/></svg> New</button>
+  </div>
+  <div class="cat-grid">
+    @for (c of incomeSources(); track c.id; let i = $index) {
+      <div class="card cat-card enter" [style.--i]="i">
+        <span class="cat-ic"><i [style.background]="c.tint"></i><kx-cat-icon [icon]="c.icon" /></span>
+        <div class="cat-body">
+          <div class="cat-name">{{ c.name }}</div>
+          <div class="cat-sub">{{ c.spent ? state.money(c.spent, 0) + ' this period' : 'Nothing yet this period' }}</div>
+        </div>
+        <div class="acts">
+          <button class="icon-btn plain" type="button" [attr.aria-label]="'Edit ' + c.name" (click)="edit('income', c.id)">
+            <svg><use href="#i-edit"/></svg>
+          </button>
+          <button class="icon-btn plain" type="button" [attr.aria-label]="'Delete ' + c.name" (click)="remove('income', c.id)">
+            <svg><use href="#i-trash"/></svg>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

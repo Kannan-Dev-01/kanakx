@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- KanakX brand: deep navy ground, cyan -> violet gradient accents -->
+    <color name="brandNavy">#070B14</color>
+    <color name="brandSurface">#0F1524</color>
+    <color name="brandCyan">#22C9F5</color>
+    <color name="brandBlue">#1975FC</color>
+    <color name="brandViolet">#A855F7</color>
+
+    <color name="colorPrimary">#1975FC</color>
+    <color name="colorPrimaryDark">#070B14</color>
+    <color name="colorAccent">#22C9F5</color>
+    <color name="ic_launcher_background">#070B14</color>
+</resources>

@@ -1,0 +1,372 @@
+@if (sheet.current(); as sh) {
+  <div class="backdrop" (click)="close()"></div>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+
+    <!-- ===== Add / edit transaction ===== -->
+    @if (sh.kind === 'add') {
+      <div class="sheet-head">
+        <h2>{{ editingId() ? 'Edit ' + tab() : 'New transaction' }}</h2>
+        <button class="icon-btn plain" type="button" aria-label="Close" (click)="close()">
+          <svg><use href="#i-x" /></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        @if (!editingId()) {
+          <div class="tabs">
+            <button type="button" [class.active]="tab() === 'expense'" (click)="setTab('expense')">Expense</button>
+            <button type="button" [class.active]="tab() === 'income'" (click)="setTab('income')">Income</button>
+            <button type="button" [class.active]="tab() === 'settlement'" (click)="setTab('settlement')">Settlement</button>
+          </div>
+        }
+
+        <div class="field">
+          <label for="f-amount">Amount</label>
+          <div class="amount-wrap">
+            <span class="cur">{{ state.symbol }}</span>
+            <input class="input" id="f-amount" type="number" inputmode="decimal" min="0" step="0.01"
+                   placeholder="0" [value]="amount()" (input)="amount.set($any($event.target).value)">
+          </div>
+        </div>
+
+        @if (tab() !== 'settlement') {
+          <div class="field">
+            <label for="f-desc">Description</label>
+            <input class="input" id="f-desc"
+                   [placeholder]="tab() === 'income' ? 'e.g. September salary' : 'What was this for?'"
+                   [value]="description()" (input)="description.set($any($event.target).value)">
+          </div>
+        }
+
+        <div class="field">
+          <div class="when-label">
+            <span class="label">When</span>
+            <button class="now-btn" type="button" (click)="setNow()">Now</button>
+          </div>
+          <div class="grid-2">
+            <button class="when-btn" type="button" (click)="openWhen('date')">
+              <svg><use href="#i-calendar" /></svg>
+              <span>{{ dateLabel() }}</span>
+            </button>
+            <button class="when-btn" type="button" [class.empty]="!time()" (click)="openWhen('time')">
+              <svg><use href="#i-clock" /></svg>
+              <span>{{ timeLabel() }}</span>
+            </button>
+          </div>
+        </div>
+
+        @if (tab() === 'expense') {
+          <div class="field">
+            <label for="f-pay">Payment type</label>
+            <select class="input" id="f-pay" [value]="paymentType()" (change)="paymentType.set($any($event.target).value)">
+              @for (p of PAYMENT_TYPES; track p.id) { <option [value]="p.id">{{ p.label }}</option> }
+            </select>
+          </div>
+        }
+
+        @if (tab() === 'expense') {
+          <div class="field">
+            <span class="label">Category</span>
+            <div class="chips">
+              @for (c of state.state().categories; track c.id) {
+                <button type="button" class="chip" [class.active]="categoryId() === c.id" (click)="categoryId.set(c.id)">
+                  <kx-cat-icon [icon]="c.icon" />{{ c.name }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" [checked]="isShared()" (change)="isShared.set($any($event.target).checked)">
+            <span class="track"></span><span>Shared with friends</span>
+          </label>
+
+          @if (isShared()) {
+            <div class="split-box">
+              <div>
+                <div class="label" style="margin-bottom:7px">Paid by</div>
+                <div class="chips">
+                  @for (p of people(); track p.id) {
+                    <button type="button" class="chip" [class.active]="paidBy() === p.id" (click)="paidBy.set(p.id)">
+                      @if (p.color) { <span class="chip-dot" [style.background]="p.color"></span> }
+                      {{ p.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div>
+                <div class="label" style="margin-bottom:7px">Split between</div>
+                <div class="chips">
+                  @for (p of people(); track p.id) {
+                    <button type="button" class="chip" [class.active]="participants().includes(p.id)"
+                            (click)="toggleParticipant(p.id)">
+                      @if (p.color) { <span class="chip-dot" [style.background]="p.color"></span> }
+                      {{ p.label }}
+                    </button>
+                  }
+                </div>
+                <div class="inline-add">
+                  <input class="input" placeholder="New friend's name" [value]="newFriendName()"
+                         (input)="newFriendName.set($any($event.target).value)">
+                  <button class="btn btn-sm" type="button" (click)="addFriendInline()">
+                    <svg><use href="#i-plus" /></svg> Add
+                  </button>
+                </div>
+              </div>
+
+              <div class="method">
+                <div class="label">Method</div>
+                <div class="seg">
+                  <button type="button" [class.active]="splitMethod() === 'equal'" (click)="setMethod('equal')">Equally</button>
+                  <button type="button" [class.active]="splitMethod() === 'custom'" (click)="setMethod('custom')">Custom</button>
+                </div>
+              </div>
+
+              <div class="split-rows">
+                @for (r of splitRows(); track r.id) {
+                  <div class="split-row">
+                    @if (r.color) { <kx-avatar [name]="r.name" [color]="r.color" [small]="true" /> }
+                    @else { <span class="me">🙂</span> }
+                    <span class="nm">
+                      {{ r.name }}
+                      @if (r.id === paidBy()) { <span class="muted">(paid)</span> }
+                    </span>
+                    <input class="input num" type="number" inputmode="decimal" min="0" step="0.01"
+                           [value]="r.value" [readOnly]="r.readonly" [class.ro]="r.readonly"
+                           (input)="setCustom(r.id, $any($event.target).value)">
+                  </div>
+                }
+              </div>
+
+              <div class="split-sum">
+                <span>Allocated <b class="num">{{ state.money(allocated()) }}</b> of {{ state.money(+amount() || 0) }}</span>
+                <span [class.pos]="balanced()" [class.neg]="!balanced()">
+                  {{ balanced() ? 'Balanced'
+                     : state.money(leftover() < 0 ? -leftover() : leftover()) + (leftover() > 0 ? ' unallocated' : ' over') }}
+                </span>
+              </div>
+              <p class="help">{{ splitSummary() }}</p>
+            </div>
+          }
+        }
+
+        @if (tab() === 'income') {
+          <div class="field">
+            <span class="label">Source</span>
+            <div class="chips">
+              @for (c of state.state().sources; track c.id) {
+                <button type="button" class="chip" [class.active]="sourceId() === c.id" (click)="sourceId.set(c.id)">
+                  <kx-cat-icon [icon]="c.icon" />{{ c.name }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (tab() === 'settlement') {
+          @if (state.friends().length) {
+            <div class="field">
+              <span class="label">Friend</span>
+              <div class="chips">
+                @for (f of state.friends(); track f.id) {
+                  <button type="button" class="chip" [class.active]="friendId() === f.id" (click)="friendId.set(f.id)">
+                    <span class="chip-dot" [style.background]="f.color"></span>{{ f.name }}
+                  </button>
+                }
+              </div>
+              <p class="help">{{ settleHintText() }}</p>
+            </div>
+            <div class="field">
+              <span class="label">Direction</span>
+              <div class="seg" style="align-self:flex-start">
+                <button type="button" [class.active]="direction() === 'toMe'" (click)="direction.set('toMe')">They paid me</button>
+                <button type="button" [class.active]="direction() === 'toFriend'" (click)="direction.set('toFriend')">I paid them</button>
+              </div>
+            </div>
+          } @else {
+            <p class="help">Add a friend first — use the Friends tab.</p>
+          }
+        }
+
+        <div class="field">
+          <label for="f-notes">Notes</label>
+          <textarea class="input" id="f-notes" placeholder="Optional"
+                    [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+        </div>
+
+        @if (error()) { <p class="error-text">{{ error() }}</p> }
+      </div>
+      <div class="sheet-foot">
+        @if (editingId()) {
+          <button class="btn btn-danger" type="button" (click)="deleteTransaction()">
+            <svg><use href="#i-trash" /></svg> Delete
+          </button>
+        }
+        <span class="spacer"></span>
+        <button class="btn" type="button" (click)="close()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveTransaction()">
+          {{ editingId() ? 'Save changes' : tab() === 'settlement' ? 'Record payment' : 'Add ' + tab() }}
+        </button>
+      </div>
+    }
+
+    <!-- ===== Friend ===== -->
+    @if (sh.kind === 'friend') {
+      <div class="sheet-head">
+        <h2>{{ sh.id ? 'Rename friend' : 'Add a friend' }}</h2>
+        <button class="icon-btn plain" type="button" aria-label="Close" (click)="close()"><svg><use href="#i-x" /></svg></button>
+      </div>
+      <div class="sheet-body">
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input class="input" id="f-name" placeholder="e.g. Arjun" [value]="fieldName()"
+                 (input)="fieldName.set($any($event.target).value)">
+        </div>
+        @if (error()) { <p class="error-text">{{ error() }}</p> }
+      </div>
+      <div class="sheet-foot">
+        <span class="spacer"></span>
+        <button class="btn" type="button" (click)="close()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveFriend()">{{ sh.id ? 'Save' : 'Add friend' }}</button>
+      </div>
+    }
+
+    <!-- ===== Category ===== -->
+    @if (sh.kind === 'category') {
+      <div class="sheet-head">
+        <h2>{{ sh.id ? 'Edit' : 'New' }} {{ sh.type === 'income' ? 'source' : 'category' }}</h2>
+        <button class="icon-btn plain" type="button" aria-label="Close" (click)="close()"><svg><use href="#i-x" /></svg></button>
+      </div>
+      <div class="sheet-body">
+        <div class="cat-preview-row">
+          <span class="cat-preview"><i [style.background]="tint(catColor())"></i><kx-cat-icon [icon]="catIcon()" /></span>
+          <div class="field" style="flex:1">
+            <label for="c-name">Name</label>
+            <input class="input" id="c-name" [placeholder]="sh.type === 'income' ? 'e.g. Bonus' : 'e.g. Groceries'"
+                   [value]="fieldName()" (input)="fieldName.set($any($event.target).value)">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Icon</span>
+          <div class="tabs" style="max-width:260px">
+            <button type="button" [class.active]="iconTab() === 'ill'" (click)="iconTab.set('ill')">Illustrated</button>
+            <button type="button" [class.active]="iconTab() === 'emoji'" (click)="iconTab.set('emoji')">Emoji</button>
+          </div>
+          @if (iconTab() === 'ill') {
+            <div class="ill-grid">
+              @for (ic of ILLUSTRATED; track ic[0]) {
+                <button type="button" [class.active]="catIcon() === 'svg:' + ic[0]" (click)="catIcon.set('svg:' + ic[0])">
+                  <kx-cat-icon [icon]="'svg:' + ic[0]" /><span>{{ ic[1] }}</span>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="emoji-grid">
+              @for (e of EMOJIS; track e) {
+                <button type="button" [class.active]="catIcon() === e" (click)="catIcon.set(e)">{{ e }}</button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="field">
+          <span class="label">Colour</span>
+          <div class="color-row">
+            @for (c of COLORS; track c) {
+              <button type="button" [class.active]="catColor() === c" [style.background]="tint(c)"
+                      [attr.aria-label]="'Colour ' + c" (click)="catColor.set(c)"></button>
+            }
+          </div>
+        </div>
+        @if (error()) { <p class="error-text">{{ error() }}</p> }
+      </div>
+      <div class="sheet-foot">
+        <span class="spacer"></span>
+        <button class="btn" type="button" (click)="close()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveCategory()">{{ sh.id ? 'Save' : 'Create' }}</button>
+      </div>
+    }
+
+    <!-- ===== Budget ===== -->
+    @if (sh.kind === 'budget') {
+      <div class="sheet-head">
+        <h2>{{ budgetTitle() }}</h2>
+        <button class="icon-btn plain" type="button" aria-label="Close" (click)="close()"><svg><use href="#i-x" /></svg></button>
+      </div>
+      <div class="sheet-body">
+        <p class="help"><b>{{ budgetPeriod() }}</b></p>
+        <div class="field">
+          <label for="b-amount">Amount</label>
+          <div class="amount-wrap">
+            <span class="cur">{{ state.symbol }}</span>
+            <input class="input" id="b-amount" type="number" inputmode="decimal" min="0" step="1"
+                   [value]="budgetAmount()" (input)="budgetAmount.set($any($event.target).value)">
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" [checked]="makeDefault()" (change)="makeDefault.set($any($event.target).checked)">
+          <span class="track"></span><span>Also make this my default {{ sh.scope }}ly budget</span>
+        </label>
+        @if (error()) { <p class="error-text">{{ error() }}</p> }
+      </div>
+      <div class="sheet-foot">
+        @if (budgetIsCustom()) {
+          <button class="btn btn-ghost" type="button" (click)="clearBudget()">Remove custom</button>
+        }
+        <span class="spacer"></span>
+        <button class="btn" type="button" (click)="close()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveBudget()">Save</button>
+      </div>
+    }
+
+    <!-- ===== More menu ===== -->
+    @if (sh.kind === 'menu') {
+      <div class="sheet-head">
+        <h2>More</h2>
+        <button class="icon-btn plain" type="button" aria-label="Close" (click)="close()"><svg><use href="#i-x" /></svg></button>
+      </div>
+      <div class="sheet-body">
+        <div class="menu">
+          @for (it of sh.items; track it.id) {
+            <button type="button" (click)="goto(it.id)">
+              <svg><use [attr.href]="'#i-' + it.icon" /></svg>{{ it.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ===== Import / export ===== -->
+    @if (sh.kind === 'import') { <kx-import-sheet /> }
+    @if (sh.kind === 'export') { <kx-export-sheet /> }
+
+  </div>
+}
+
+@if (whenPicker(); as wm) {
+  <kx-when-picker [mode]="wm" [value]="wm === 'time' ? time() : date()"
+                  (picked)="onWhenPicked($event)" (cancelled)="closeWhen()" />
+}
+
+<!-- ===== Confirm dialog ===== -->
+@if (sheet.confirmRequest(); as c) {
+  <div class="backdrop confirm-bd" (click)="sheet.answerConfirm(false)"></div>
+  <div class="confirm" role="alertdialog" aria-modal="true">
+    <h3>{{ c.title }}</h3>
+    <p>{{ c.text }}</p>
+    <div class="confirm-foot">
+      <button class="btn" type="button" (click)="sheet.answerConfirm(false)">Cancel</button>
+      <button class="btn" [class.btn-danger]="c.danger" [class.btn-primary]="!c.danger" type="button"
+              (click)="sheet.answerConfirm(true)">{{ c.action }}</button>
+    </div>
+  </div>
+}
+
+<!-- ===== Toasts ===== -->
+<div class="toasts" aria-live="polite">
+  @for (t of sheet.toasts(); track t.id) {
+    <div class="toast"><svg><use [attr.href]="'#i-' + t.icon" /></svg><span>{{ t.text }}</span></div>
+  }
+</div>
